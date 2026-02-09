@@ -1,0 +1,41 @@
+<main class="auth-screen login-screen">
+  <section class="form-panel">
+    <div class="form-shell">
+      <h1>Login</h1>
+      <p class="subhead">Login to your account.</p>
+
+      <form (ngSubmit)="login()" class="auth-form">
+        <label for="email">E-mail Address</label>
+        <input id="email" name="email" type="email" [(ngModel)]="email" required />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" [(ngModel)]="password" required />
+
+        <div class="inline-row">
+          <label class="checkbox-wrap">
+            <input name="remember" type="checkbox" [(ngModel)]="rememberMe" />
+            <span>Remember me</span>
+          </label>
+          <a href="#">Reset Password?</a>
+        </div>
+
+        <button type="submit">Sign In</button>
+        @if (message()) {
+          <p class="feedback">{{ message() }}</p>
+        }
+      </form>
+
+      <p class="switch-link">
+        Don't have an account yet?
+        <a routerLink="/register">Join KRIS today.</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="hero-panel login-hero">
+    <div class="overlay"></div>
+    <p>
+      Manage all <span>HR Operations</span> from the comfort of your home.
+    </p>
+  </section>
+</main>

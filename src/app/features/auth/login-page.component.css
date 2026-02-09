@@ -1,0 +1,38 @@
+@import './shared-auth.css';
+
+.login-screen {
+  grid-template-columns: 44% 56%;
+}
+
+.login-hero {
+  background:
+    linear-gradient(0deg, rgba(37, 61, 144, 0.74), rgba(37, 61, 144, 0.74)),
+    url('https://www.figma.com/api/mcp/asset/f4a81c52-6bdd-4cf3-adfd-ce91e3a2345d') center/cover;
+}
+
+.login-hero p {
+  max-width: 720px;
+  font-size: clamp(2rem, 3.1vw, 3.3rem);
+  line-height: 1.15;
+  font-weight: 700;
+  color: #fff;
+  z-index: 1;
+  margin-top: auto;
+  margin-bottom: 5rem;
+}
+
+.login-hero span {
+  color: #ffc20e;
+}
+
+.feedback {
+  margin-top: 0.85rem;
+  color: #253d90;
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .login-screen {
+    grid-template-columns: 1fr;
+  }
+}

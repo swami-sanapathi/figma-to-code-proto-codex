@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neon Retro Arcade</title>
+    <style>
+      :root {
+        --bg-deep: #090014;
+        --bg-mid: #1b0733;
+        --neon-cyan: #10f7ff;
+        --neon-pink: #ff4fd8;
+        --neon-lime: #b4ff39;
+        --text: #f8eaff;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        color: var(--text);
+        font-family: "Trebuchet MS", "Verdana", sans-serif;
+        background:
+          radial-gradient(circle at 20% 25%, rgba(255, 79, 216, 0.25), transparent 40%),
+          radial-gradient(circle at 80% 20%, rgba(16, 247, 255, 0.2), transparent 45%),
+          linear-gradient(135deg, var(--bg-deep), var(--bg-mid));
+        overflow: hidden;
+      }
+
+      .scanlines::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background: repeating-linear-gradient(
+          to bottom,
+          rgba(255, 255, 255, 0.06) 0,
+          rgba(255, 255, 255, 0.06) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+        pointer-events: none;
+        mix-blend-mode: soft-light;
+      }
+
+      .arcade {
+        width: min(920px, 92vw);
+        border: 3px solid var(--neon-cyan);
+        border-radius: 22px;
+        padding: clamp(1.2rem, 2.5vw, 2rem);
+        background: rgba(5, 2, 20, 0.72);
+        box-shadow:
+          0 0 14px rgba(16, 247, 255, 0.8),
+          0 0 40px rgba(255, 79, 216, 0.5),
+          inset 0 0 20px rgba(16, 247, 255, 0.2);
+        backdrop-filter: blur(4px);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(2rem, 5vw, 4rem);
+        line-height: 1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-align: center;
+        color: var(--neon-lime);
+        text-shadow:
+          0 0 8px rgba(180, 255, 57, 0.9),
+          0 0 18px rgba(255, 79, 216, 0.8);
+        animation: pulseGlow 2.2s infinite alternate;
+      }
+
+      .tagline {
+        text-align: center;
+        margin: 0.8rem 0 1.8rem;
+        font-size: clamp(0.9rem, 1.8vw, 1.1rem);
+        opacity: 0.92;
+      }
+
+      .button-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 1rem;
+      }
+
+      .arcade-btn {
+        position: relative;
+        border: 2px solid transparent;
+        border-radius: 14px;
+        padding: 1rem 1.1rem;
+        background: linear-gradient(135deg, rgba(16, 247, 255, 0.18), rgba(255, 79, 216, 0.18));
+        color: var(--text);
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        overflow: hidden;
+        transition: transform 180ms ease, box-shadow 200ms ease, border-color 180ms ease;
+      }
+
+      .arcade-btn::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.35) 48%, transparent 52%);
+        transform: translateX(-140%);
+        transition: transform 420ms ease;
+      }
+
+      .arcade-btn:hover,
+      .arcade-btn:focus-visible {
+        transform: translateY(-3px) scale(1.02);
+        border-color: var(--neon-cyan);
+        box-shadow:
+          0 0 10px rgba(16, 247, 255, 0.7),
+          0 0 22px rgba(255, 79, 216, 0.55);
+        outline: none;
+      }
+
+      .arcade-btn:hover::before,
+      .arcade-btn:focus-visible::before {
+        transform: translateX(140%);
+      }
+
+      .arcade-btn:active {
+        transform: translateY(0) scale(0.98);
+      }
+
+      .status {
+        margin-top: 1.2rem;
+        font-size: 0.92rem;
+        text-align: center;
+        min-height: 1.4em;
+        opacity: 0.9;
+      }
+
+      @keyframes pulseGlow {
+        from {
+          text-shadow:
+            0 0 8px rgba(180, 255, 57, 0.8),
+            0 0 16px rgba(16, 247, 255, 0.35);
+        }
+        to {
+          text-shadow:
+            0 0 12px rgba(180, 255, 57, 1),
+            0 0 28px rgba(255, 79, 216, 0.8);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="scanlines">
+    <main class="arcade">
+      <h1>Pixel Arena</h1>
+      <p class="tagline">Insert Coin • Select Mode • Beat The High Score</p>
+
+      <section class="button-grid" aria-label="Arcade menu">
+        <button class="arcade-btn">Start Game</button>
+        <button class="arcade-btn">2 Player</button>
+        <button class="arcade-btn">Leaderboard</button>
+        <button class="arcade-btn">Settings</button>
+      </section>
+
+      <p class="status" id="statusText">Hover a button to hear synth hover FX.</p>
+    </main>
+
+    <script>
+      const buttons = document.querySelectorAll('.arcade-btn');
+      const statusText = document.getElementById('statusText');
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+
+      function playHoverSound() {
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const filter = audioCtx.createBiquadFilter();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(640, now);
+        osc.frequency.exponentialRampToValueAtTime(980, now + 0.07);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(1100, now);
+        filter.Q.value = 10;
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.09, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('mouseenter', () => {
+          playHoverSound();
+          statusText.textContent = `Selected: ${btn.textContent}`;
+        });
+
+        btn.addEventListener('focus', () => {
+          playHoverSound();
+          statusText.textContent = `Focused: ${btn.textContent}`;
+        });
+      });
+    </script>
+  </body>
+</html>

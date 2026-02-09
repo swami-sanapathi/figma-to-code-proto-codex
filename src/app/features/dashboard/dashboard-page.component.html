@@ -1,0 +1,193 @@
+<main class="dashboard-page">
+  <header class="top-nav">
+    <img
+      src="https://www.figma.com/api/mcp/asset/edbc6b8c-ded3-4fc5-9b6e-86b7b4570b15"
+      alt="XCELTECH"
+      class="brand"
+    />
+    <nav>
+      <a class="active" href="#">Dashboard</a>
+      <a href="#">Requests</a>
+      <a href="#">Payroll</a>
+      <a href="#">Company</a>
+      <a href="#">Extras</a>
+    </nav>
+    <button class="logout" type="button" (click)="logout()">Log Out</button>
+  </header>
+
+  <section class="hero-card">
+    <img src="https://www.figma.com/api/mcp/asset/e7aecb8d-9756-4613-a10e-4eb8bcd02215" alt="avatar" />
+    <div>
+      <h1>{{ user()?.firstName }} {{ user()?.lastName }}</h1>
+      <p>UI / UX Designer & UX Writer</p>
+    </div>
+    <button type="button" (click)="setPanel('profile')">Edit Profile</button>
+  </section>
+
+  <section class="quick-actions">
+    <button type="button" (click)="setPanel('leave')">Apply for Leave</button>
+    <button type="button" (click)="setPanel(null)">KPI Goals</button>
+    <button type="button" (click)="setPanel(null)">Take Appraisal</button>
+    <button type="button" (click)="setPanel('payslip')">View Payslip</button>
+    <button type="button" (click)="setPanel('profile')">Update Profile</button>
+  </section>
+
+  <section class="dashboard-grid">
+    <article class="card leave-card">
+      <div class="card-head">
+        <h2>Available Leave Days</h2>
+      </div>
+      @for (leave of leaveBalances(); track leave.type) {
+        <div class="leave-row">
+          <div class="leave-labels">
+            <span>{{ leave.type }}</span>
+            <span>{{ leave.used }} of {{ leave.total }} day(s)</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-value" [style.width]="getProgressWidth(leave)"></div>
+          </div>
+        </div>
+      }
+    </article>
+
+    <article class="card">
+      <h2>To-dos</h2>
+      <ul>
+        @for (todo of todos(); track $index) {
+          <li>
+            <label>
+              <input type="checkbox" [checked]="todo.done" (change)="toggleTodo($index)" />
+              <span [class.done]="todo.done">{{ todo.text }}</span>
+            </label>
+          </li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>Announcement(s)</h2>
+      <ul>
+        @for (announcement of announcements(); track announcement) {
+          <li>{{ announcement }}</li>
+        }
+      </ul>
+    </article>
+
+    <article class="card">
+      <h2>Birthdays</h2>
+      <ul class="birthday-list">
+        @for (birthday of birthdays(); track birthday.text) {
+          <li>
+            <span>{{ birthday.text }}</span>
+            <button type="button" [disabled]="birthday.wished" (click)="sendWish($index)">
+              {{ birthday.wished ? 'Wished' : 'Send Wishes' }}
+            </button>
+          </li>
+        }
+      </ul>
+    </article>
+  </section>
+
+  @if (activePanel() === 'leave') {
+    <section class="panel">
+      <h3>Apply for Leave</h3>
+      <form class="panel-form" (ngSubmit)="submitLeave()">
+        <label>
+          Leave Type
+          <select name="leaveType" [(ngModel)]="leaveType">
+            <option>Annual Leave</option>
+            <option>Sick Leave</option>
+            <option>Compassionate Leave</option>
+          </select>
+        </label>
+        <label>
+          Days
+          <input name="leaveDays" type="number" min="1" [(ngModel)]="leaveDays" required />
+        </label>
+        <label>
+          Start Date
+          <input name="leaveStart" type="date" [(ngModel)]="leaveStart" required />
+        </label>
+        <label>
+          End Date
+          <input name="leaveEnd" type="date" [(ngModel)]="leaveEnd" required />
+        </label>
+        <label class="wide">
+          Reason
+          <textarea name="leaveReason" [(ngModel)]="leaveReason" required></textarea>
+        </label>
+        <button type="submit">Submit Request</button>
+      </form>
+      @if (leaveMessage()) {
+        <p class="panel-message">{{ leaveMessage() }}</p>
+      }
+      @if (leaveRequests().length) {
+        <h4>Recent Requests</h4>
+        <ul class="request-list">
+          @for (request of leaveRequests(); track $index) {
+            <li>
+              {{ request.type }} ({{ request.days }} day) - {{ request.startDate }} to {{ request.endDate }}
+              <strong>{{ request.status }}</strong>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+
+  @if (activePanel() === 'payslip') {
+    <section class="panel">
+      <h3>April Payslip Breakdown</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Earnings</th>
+            <th>Amount</th>
+            <th>Deductions</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of payslipRows(); track row.label) {
+            <tr>
+              <td>{{ row.label }}</td>
+              <td>{{ row.amount | number }}</td>
+              <td>-{{ row.deduction | number }}</td>
+              <td>{{ row.amount - row.deduction | number }}</td>
+            </tr>
+          }
+          <tr class="summary-row">
+            <td>Total Earnings</td>
+            <td>{{ payslipTotals().amount | number }}</td>
+            <td>-{{ payslipTotals().deduction | number }}</td>
+            <td>{{ payslipTotals().total | number }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  }
+
+  @if (activePanel() === 'profile') {
+    <section class="panel">
+      <h3>Update Profile</h3>
+      <form class="panel-form" (ngSubmit)="saveProfile()">
+        <label>
+          First Name
+          <input name="firstName" [(ngModel)]="profileFirstName" required />
+        </label>
+        <label>
+          Last Name
+          <input name="lastName" [(ngModel)]="profileLastName" required />
+        </label>
+        <label class="wide">
+          Phone
+          <input name="phone" [(ngModel)]="profilePhone" required />
+        </label>
+        <button type="submit">Save Changes</button>
+      </form>
+      @if (profileMessage()) {
+        <p class="panel-message">{{ profileMessage() }}</p>
+      }
+    </section>
+  }
+</main>

@@ -1,0 +1,80 @@
+<main class="auth-screen register-screen">
+  <section class="hero-panel register-hero">
+    <div class="overlay"></div>
+    <img
+      class="brand-logo"
+      src="https://www.figma.com/api/mcp/asset/edbc6b8c-ded3-4fc5-9b6e-86b7b4570b15"
+      alt="XCELTECH"
+    />
+    <div class="hero-copy">
+      <h2>HR Management Platform</h2>
+      <p>Manage all employees, payrolls, and other human resource operations.</p>
+      <div class="hero-actions">
+        <a href="#">Learn More</a>
+        <a class="outlined" href="#">Our Features</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-panel">
+    <div class="form-shell">
+      <h1>Welcome to XCELTECH</h1>
+      <p class="subhead">Register your account</p>
+
+      <form class="auth-form" (ngSubmit)="register()">
+        <div class="two-col">
+          <div>
+            <label for="firstName">First Name</label>
+            <input id="firstName" name="firstName" [(ngModel)]="firstName" required />
+          </div>
+          <div>
+            <label for="lastName">Last Name</label>
+            <input id="lastName" name="lastName" [(ngModel)]="lastName" required />
+          </div>
+          <div>
+            <label for="email">E-mail Address</label>
+            <input id="email" name="email" type="email" [(ngModel)]="email" required />
+          </div>
+          <div>
+            <label for="phone">Phone Number</label>
+            <input id="phone" name="phone" [(ngModel)]="phone" required />
+          </div>
+          <div>
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" [(ngModel)]="password" required />
+          </div>
+          <div>
+            <label for="confirmPassword">Confirm Password</label>
+            <input
+              id="confirmPassword"
+              name="confirmPassword"
+              type="password"
+              [(ngModel)]="confirmPassword"
+              required
+            />
+          </div>
+        </div>
+
+        <label class="checkbox-wrap">
+          <input name="newsletter" type="checkbox" [(ngModel)]="receiveNewsletter" />
+          <span>Yes, I want to receive KRIS newsletters</span>
+        </label>
+
+        <label class="checkbox-wrap">
+          <input name="terms" type="checkbox" [(ngModel)]="acceptedTerms" />
+          <span>I agree to all the <a href="#">Terms, Privacy Policy</a></span>
+        </label>
+
+        <button type="submit">Create Account</button>
+        @if (message()) {
+          <p class="feedback">{{ message() }}</p>
+        }
+      </form>
+
+      <p class="switch-link">
+        Already have an account?
+        <a routerLink="/login">Log In</a>
+      </p>
+    </div>
+  </section>
+</main>
